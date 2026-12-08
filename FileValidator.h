@@ -1,5 +1,4 @@
 #pragma once
-#include <string>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -12,28 +11,27 @@ public:
         return checksum;
     }
 
-    static bool validateSignature(std::istream& stream) {
-        std::string sig;
-        stream >> sig;
-        return sig == "GAME_SAVE_V1";
-    }
-
-    static bool validateVersion(std::istream& stream) {
-        std::string tag; int ver;
-        stream >> tag >> ver;
-        return (tag == "VERSION" && ver == 1);
-    }
-
-    static bool validate(const std::string& filename) {
-        std::ifstream file(filename);
+    static bool validate(const std::string& filename, std::string& outJson) {
+        std::ifstream file(filename); 
         if (!file.is_open()) return false;
 
-        if (!validateSignature(file)) {
-            std::cout << "[Validator] Invalid signature!\n";
+        std::string sig, verTag, chkTag;
+        int ver;
+        unsigned int savedChecksum;
+        file >> sig >> verTag >> ver >> chkTag >> savedChecksum;
+        file.ignore(); 
+
+        if (sig != "GAME_SAVE_V1" || ver != 1) {
+            std::cout << "[Validator] Invalid signature or version!\n";
             return false;
         }
-        if (!validateVersion(file)) {
-            std::cout << "[Validator] Invalid version!\n";
+
+        std::stringstream buffer;
+        buffer << file.rdbuf();
+        outJson = buffer.str();
+
+        if (calculateChecksum(outJson) != savedChecksum) {
+            std::cout << "[Validator] Checksum mismatch!\n";
             return false;
         }
         return true;

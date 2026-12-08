@@ -4,29 +4,18 @@
 
 struct UnitData {
     std::string type;
-    int id;
-    int health;
-    int armor;
-    int attack;
-    int x, y;
-    int currentOrder;
-    int actionPoints;
+    int id, health, armor, attack, x, y;
+    int currentOrder, actionPoints;
     std::string state;
 };
 
 struct BuildingData {
     std::string type;
-    int health;
-    int x, y;
-    int level;
-    int buildProgress;
+    int health, x, y, level, buildProgress;
 };
 
 struct BaseData {
-    int health;
-    int defenseLevel;
-    int maxUnits;
-    int currentUnits;
+    int health, defenseLevel, maxUnits, currentUnits;
     int wood, metal, gold, energy, leather;
     std::vector<BuildingData> buildings;
 };
@@ -45,10 +34,7 @@ struct NeutralObjectData {
 
 struct GameProgressData {
     std::string currentResearch;
-    int researchProgress;
-    int productionQueue;
-    int turnNumber;
-    int activeMissions;
+    int researchProgress, productionQueue, turnNumber, activeMissions;
 };
 
 class GameMemento {
@@ -58,7 +44,6 @@ public:
     MapData mapData;
     std::vector<NeutralObjectData> neutralObjectsData;
     GameProgressData gameProgressData;
-
-    int version;
-    unsigned int checksum;
+    int version = 1;
+    unsigned int checksum = 0;
 };
